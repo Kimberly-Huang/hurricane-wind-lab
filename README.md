@@ -85,7 +85,7 @@ The [comparison table](results/comparison.csv) should show about 7.74 kt MAE for
 
 ### Inspect the trained models
 
-For inference only, install the same Python requirements in a separate clean checkout. The [model release](https://github.com/Kimberly-Huang/florida-hurricane-window-risk/releases/download/dl-v1.0.0/model_bundle.zip) includes processed inputs and final weights. The browser demo already includes everything it needs.
+For inference only, install the same Python requirements in a separate clean checkout. The [model release](https://github.com/Kimberly-Huang/hurricane-wind-lab/releases/download/dl-v1.0.0/model_bundle.zip) includes processed inputs and final weights. The browser demo already includes everything it needs.
 
 ```bash
 python code/fetch_demo_bundle.py

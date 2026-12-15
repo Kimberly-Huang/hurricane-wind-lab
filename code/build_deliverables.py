@@ -19,7 +19,7 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT/'results'
 NAVY, TEAL, GRAY = '#142f43', '#087f8c', '#526a7a'
-PUBLIC_URL = 'https://github.com/Kimberly-Huang/florida-hurricane-window-risk'
+PUBLIC_URL = 'https://github.com/Kimberly-Huang/hurricane-wind-lab'
 
 
 def register_fonts():
@@ -254,8 +254,9 @@ def poster(scores, paired, resources, ri):
     c.setFillColor(colors.HexColor(GRAY)); c.setFont('Sans',24)
     c.drawString(66,123,'[1] Xu et al. (2021), Weather and Forecasting, 36, 1453-1470. doi:10.1175/WAF-D-20-0104.1')
     c.drawString(66,87,'[2] Xu et al., supporting data, Zenodo v1. doi:10.5281/zenodo.4784610. Tools: PyTorch, scikit-learn, NumPy, pandas, Matplotlib.')
-    c.setFont('SansBold',24); c.drawString(66,43,'Code and results   github.com/Kimberly-Huang/florida-hurricane-window-risk')
-    c.linkURL(PUBLIC_URL, (66,32,1220,72))
+    repo_label = 'Code and results   ' + PUBLIC_URL.removeprefix('https://')
+    c.setFont('SansBold',24); c.drawString(66,43,repo_label)
+    c.linkURL(PUBLIC_URL, (66,32,66 + pdfmetrics.stringWidth(repo_label,'SansBold',24),72))
     c.drawRightString(W-66,43,'Demo   hurricane-wind-lab.vercel.app')
     c.linkURL('https://hurricane-wind-lab.vercel.app', (W-670,32,W-66,72))
     c.showPage(); c.save()
