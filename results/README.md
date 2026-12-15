@@ -10,10 +10,12 @@
 | `figures/` | Figures in PNG and PDF |
 | `selection_lock.json`, `ridge_validation.csv`, `development_*.json` | Validation choices recorded before test scoring |
 | `final_*.json`, `histories/`, `runtime.json` | Training records, learning curves, and software versions |
+| `training_summary.json` | Measured training times across all 20 fits and compact network dimensions |
+| `web_inference_parity.json` | Browser and Python forecast comparison across all 1,348 cases |
 | `data_audit.json`, `split_summary.csv`, `feature_audit.csv` | Source, split, missing-value, and range checks |
 | `uncertainty_method.json` | Resampling method and limitations |
 | `model_bundle_manifest.json` | Release-bundle checksum and file inventory |
 
-`checkpoints/` and `model_bundle.zip` are excluded from Git. Regenerate them by training or download the published bundle with `code/fetch_demo_bundle.py`. Derived data and prediction rows are attributed to Xu et al. (2021), Zenodo DOI 10.5281/zenodo.4784610, CC BY 4.0.
+`checkpoints/` and `model_bundle.zip` are excluded from Git. Full training generates the development and final checkpoints. Run `python code/fetch_demo_bundle.py` in a clean checkout to obtain only the final models and processed data. Derived data and prediction rows are attributed to Xu et al. (2021), Zenodo DOI 10.5281/zenodo.4784610, CC BY 4.0.
 
 `practical/` contains the exploratory cohort, initial-intensity, screening-workload, and inference-latency study. Its separate development-model screening predictions must not be substituted for the main final-model predictions. See `../PRACTICAL_USE.md` for scope and reproduction.

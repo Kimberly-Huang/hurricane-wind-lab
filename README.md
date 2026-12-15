@@ -2,9 +2,9 @@
 
 **Kimberly Huang · Columbia University · STAT UN3108 Applied Deep Learning and AI · Fall 2026**
 
-Can a small neural network predict how a storm's strongest sustained winds will change over the next 24 hours? This project reimplements the MLP in **Xu et al. (2021)**, tests a much smaller network, and studies whether PCA compression preserves forecast accuracy.
+Can a small neural network predict how a storm's strongest sustained winds will change over the next 24 hours? I reimplemented the multilayer perceptron (MLP) in **Xu et al. (2021)** using PyTorch. I tested how forecast error changed when I reduced the network width and when I compressed its 121 inputs with principal component analysis (PCA).
 
-**[Presentation](presentation/) · [Two-page report](report/huang_hurricane_intensity_2page_report.pdf) · [Poster](poster/huang_hurricane_intensity_poster.pdf) · [Executed notebook](code/Forecasting_experiments.ipynb)**
+**[Slides](presentation/huang_hurricane_wind_lab_slides.pdf) · [Two-page report](report/huang_hurricane_intensity_2page_report.pdf) · [Poster](poster/huang_hurricane_intensity_poster.pdf) · [Executed notebook](code/Forecasting_experiments.ipynb)**
 
 ## Demo
 
@@ -21,9 +21,9 @@ Open **http://127.0.0.1:8767**. Node 20+ is the only demo requirement. No npm in
 
 ## Chosen paper and result
 
-Xu et al., *Deep Learning Experiments for Tropical Cyclone Intensity Forecasts*, [Weather and Forecasting (2021)](https://doi.org/10.1175/WAF-D-20-0104.1). The paper learns intensity change from SHIPS predictors. We investigate **Figure 2 and Table 5**, the independent 2019–2020 evaluation.
+Xu et al., *Deep Learning Experiments for Tropical Cyclone Intensity Forecasts*, [Weather and Forecasting (2021)](https://doi.org/10.1175/WAF-D-20-0104.1). The authors used atmospheric, ocean and storm predictors from SHIPS to forecast intensity change. I chose **Figure 2 and Table 5** because their independent 2019–2020 evaluation tests whether the model generalizes to later storm seasons.
 
-The published MLP has **8.22 kt MAE on 828 matched cases**. Our archive contains **1,348 unique cases**, so these scores are not a direct head-to-head comparison. Architecture is reimplemented, with documented changes to framework, training budget and validation. [Protocol](protocol.md).
+The published MLP had a mean absolute error (MAE) of **8.22 knots on 828 matched cases**. My reimplementation at the original width reached **7.94 knots on 1,348 archive cases**. The different test samples prevent a direct ranking. I also changed the framework, training budget and validation procedure. [Protocol](protocol.md).
 
 ## Method
 
@@ -50,7 +50,7 @@ MAE is the average size of the prediction error. **7.74 knots is about 8.9 mph.*
 
 ![Test errors](results/figures/test_mae.png)
 
-**Main lesson:** a small network can retain useful forecast skill, while unsupervised input compression can lose information needed for prediction. Good average error does not imply reliable detection of rare extreme changes. The main model identifies only 12 of 53 rapid-intensification cases at a 30-knot prediction threshold.
+I found that reducing network width preserved much of the forecast skill. Compressing the inputs increased error in both PCA experiments. Good average error does not imply reliable detection of rare extreme changes. The main model identifies only 12 of 53 rapid-intensification cases at a 30-knot prediction threshold.
 
 An [exploratory human-review study](PRACTICAL_USE.md) uses a separate development model: a lower, validation-selected trigger identifies 42 of 52 RI cases among 876 non-invest cases, but sends 242 cases for review. This quantifies workload, not an operational warning policy.
 
@@ -61,12 +61,12 @@ An [exploratory human-review study](PRACTICAL_USE.md) uses a separate developmen
 | `code/`, `config/` | Acquisition, preprocessing, models, evaluation, tests and notebook |
 | `data/`, `references/` | Download instructions, verified source records and attribution |
 | `results/` | Predictions, metrics, learning curves, uncertainty and runtime records |
-| `presentation/`, `poster/`, `report/` | Course presentation, speaking guide, poster and report |
+| `presentation/`, `poster/`, `report/` | Presentation slides, research poster and two-page report |
 | `site/` | Browser inference, built-in examples and Vercel configuration |
 
 ## Reproduce the experiment
 
-Python **3.13**, `curl`, and approximately **309 MB** of source downloads are needed. From the repository root:
+I used Python **3.13** with four CPU threads. The full run downloads about **309 MB** using `curl`. Run these commands from a fresh checkout so existing checkpoints are not reused.
 
 ```bash
 python3 -m venv .venv
@@ -81,16 +81,36 @@ python code/evaluate.py
 python code/practical_analysis.py
 ```
 
-Fitting took about 16 minutes on the recorded machine. Exact versions are pinned. Reproduction on different hardware may change timing and floating-point results. The [model release](https://github.com/Kimberly-Huang/florida-hurricane-window-risk/releases/tag/dl-v1.0.0) supports Python inference without retraining: run `python code/fetch_demo_bundle.py` and `python code/demo.py --check`. The public browser demo already includes the smaller final weights and archived inputs.
+The [comparison table](results/comparison.csv) should show about 7.74 kt MAE for the compact ensemble and 9.65 kt for ridge. Hardware can affect runtime and numerical results. The [data guide](data/README.md) describes the input files and checksums.
+
+### Inspect the trained models
+
+For inference only, install the same Python requirements in a separate clean checkout. The [model release](https://github.com/Kimberly-Huang/florida-hurricane-window-risk/releases/download/dl-v1.0.0/model_bundle.zip) includes processed inputs and final weights. The browser demo already includes everything it needs.
+
+```bash
+python code/fetch_demo_bundle.py
+python code/demo.py --check
+```
+
+### Regenerate the notebook, report and poster
+
+These commands install the document dependencies and use the saved results and figures.
+
+```bash
+python -m pip install -r requirements-deliverables.txt
+python code/build_notebook.py
+python code/build_deliverables.py
+```
 
 ## Limits and next steps
 
-Only two test seasons are evaluated. Released source tables were already filled upstream, and archive storm IDs only approximately identify independent storms. Reported bootstrap intervals describe average-error uncertainty, not individual forecast ranges. Next steps are fresh-season testing, matched operational baselines, and measured reviewer workload. This regression model does not estimate landfall probability or determine evacuation or funding decisions.
+Only two test seasons are evaluated. Released source tables were already filled upstream, and archive storm IDs only approximately identify independent storms. Reported bootstrap intervals describe average-error uncertainty, not individual forecast ranges. Next steps are fresh-season testing, matched operational baselines, and measured reviewer workload. The model forecasts changes in wind speed. Operational use would require further validation.
 
 ## References and acknowledgements
 
 - Xu et al. (2021), [paper](https://doi.org/10.1175/WAF-D-20-0104.1) and [dataset](https://doi.org/10.5281/zenodo.4784610), CC BY 4.0.
 - [Author code](https://github.com/DOE-ICoM/tropicalcyclone_MLP), commit `73800596fc824c6d3f150fc41af0bdb7b9c3a7dc`, BSD-2-Clause. Notices retained in `references/`.
+- [NOAA HURDAT2](https://www.nhc.noaa.gov/data/) supplies the [storm names](references/storm_names.json) displayed in the demo. The model uses the SHIPS-derived inputs.
 - Python, PyTorch, scikit-learn, NumPy, pandas, SciPy, Matplotlib and Jupyter. Versions appear in `requirements.txt` and `results/runtime.json`.
 
-Individual Applied Deep Learning and AI course project. OpenAI Codex assisted with implementation, execution and documentation. New code is [MIT licensed](LICENSE). Upstream code and data retain their own licenses.
+I completed this individual project for Applied Deep Learning and AI. I used OpenAI Codex to assist with implementation, execution and documentation. New code is [MIT licensed](LICENSE). Upstream code and data retain their own licenses.

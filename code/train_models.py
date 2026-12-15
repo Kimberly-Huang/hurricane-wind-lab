@@ -209,6 +209,31 @@ def final_fit(arrays):
     print(pd.DataFrame(score_rows).query('period == "all"').to_string(index=False), flush=True)
 
 
+def write_training_summary():
+    """Summarize the measured runs associated with this configuration and split."""
+    runs = []
+    for phase in ('development', 'final'):
+        for variant in CFG['models']:
+            for seed in variant['seeds']:
+                name = variant['name']
+                record = check_record(RESULTS / f'{phase}_{name}_seed{seed}.json')
+                runs.append(dict(phase=phase, model=name, seed=seed,
+                                 epochs_run=record['epochs_run'],
+                                 selected_epochs=record['selected_epochs'],
+                                 fit_seconds=record['fit_seconds']))
+    runs.sort(key=lambda r: (r['phase'], r['model'], str(r['seed'])))
+    compact = [r for r in runs if r['model'] == 'compact_raw']
+    width = next(m['width'] for m in CFG['models'] if m['name'] == 'compact_raw')
+    summary = dict(
+        runtime=json.loads((RESULTS / 'runtime.json').read_text()), runs=runs,
+        total_neural_fit_seconds=sum(r['fit_seconds'] for r in runs),
+        compact_raw_total_fit_seconds=sum(r['fit_seconds'] for r in compact),
+        compact_raw_final_fit_seconds=sum(r['fit_seconds'] for r in compact if r['phase'] == 'final'),
+        scope='Sum of recorded neural fitting calls. Excludes download, preprocessing, evaluation, and demo export. Machine-specific.',
+        trainable_dense_layers=3, hidden_layers=2, hidden_units=[width, width])
+    (RESULTS / 'training_summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(); parser.add_argument('phase', choices=['develop','final','all'])
     args = parser.parse_args()
@@ -220,7 +245,9 @@ def main():
     with np.load(ROOT/'data/processed/splits.npz', allow_pickle=False) as source:
         arrays = {k:source[k] for k in source.files if k != 'features'}
     if args.phase in ['develop','all']: develop(arrays)
-    if args.phase in ['final','all']: final_fit(arrays)
+    if args.phase in ['final','all']:
+        final_fit(arrays)
+        write_training_summary()
 
 
 if __name__ == '__main__':

@@ -12,7 +12,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer,
-                               Table, TableStyle, FrameBreak)
+                               Table, TableStyle, FrameBreak, PageBreak)
 from reportlab.pdfgen import canvas
 from pypdf import PdfReader
 
@@ -63,7 +63,7 @@ def report(scores, paired, resources, ri):
         c.drawRightString(570, 27, str(doc.page)); c.restoreState()
 
     # Two columns, 10 pt body, with embedded fonts; the course recommends this format.
-    doc = BaseDocTemplate(str(out), pagesize=(612,792), title=title, author='Kimberly Huang',
+    doc = BaseDocTemplate(str(out), pagesize=(612,792), initialFontName='Serif', title=title, author='Kimberly Huang',
                           leftMargin=42, rightMargin=42, topMargin=42, bottomMargin=42)
     width = 252
     first = [Frame(42,46,width,655,id='first_left',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0),
@@ -77,7 +77,7 @@ def report(scores, paired, resources, ri):
     def p(text): story.append(Paragraph(text,body))
     def table(rows, widths):
         t=Table([[Paragraph(str(v),tablefont) for v in row] for row in rows], colWidths=widths, repeatRows=1)
-        t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e7eef2')),
+        t.setStyle(TableStyle([('FONTNAME',(0,0),(-1,-1),'Sans'),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e7eef2')),
             ('VALIGN',(0,0),(-1,-1),'TOP'),('LINEBELOW',(0,0),(-1,0),.7,colors.HexColor('#9badb8')),
             ('BOTTOMPADDING',(0,0),(-1,-1),6),('TOPPADDING',(0,0),(-1,-1),6),
             ('LEFTPADDING',(0,0),(-1,-1),4),('RIGHTPADDING',(0,0),(-1,-1),4)]))
@@ -88,15 +88,15 @@ def report(scores, paired, resources, ri):
     comparison_word = 'lower' if diff.mae_difference_kt < 0 else 'higher'
     decisive = 'excludes zero' if diff.ci_high < 0 or diff.ci_low > 0 else 'includes zero'
     h('1. Introduction')
-    p('Anticipating changes in hurricane intensity requires learning relationships among storm, atmosphere, and ocean '
-      'conditions. We reimplement the 24-hour multilayer perceptron (MLP) of Xu et al. [1] and investigate two questions: '
-      'can a much smaller network retain forecast accuracy, and does PCA input compression preserve predictive information? '
-      'The experiment compares neural architectures, representations, and simple baselines on independent Atlantic seasons.')
+    p('A forecast can be accurate on average yet miss a sharp increase in wind speed. Xu et al. [1] used a '
+      'multilayer perceptron (MLP) to predict 24-hour intensity changes from storm, ocean and atmospheric data. '
+      'I reimplemented their model to test whether a smaller network could retain forecast skill. I also tested '
+      'whether principal component analysis (PCA) could simplify the inputs without increasing error.')
     h('2. Chosen Result')
-    p('The target is the independent 2019-2020 intensity experiment in Fig. 2 and Table 5 of [1]. Table 5 reports MLP '
-      'MAE 8.22 kt and RMSE 11.07 kt on 828 cases matched across operational models. This study uses all 1,348 unique '
-      'cases in the released test archive. These are different cohorts: numerical proximity is not an exact reproduction '
-      'or evidence of superiority to operational forecasts. The original LOYO sweep and synthetic-track experiment are outside scope.')
+    p('I chose Fig. 2 and Table 5 of [1] because they test generalization to two later Atlantic seasons, 2019 and 2020. '
+      'Table 5 reports a mean absolute error (MAE) of 8.22 kt and a root mean squared error (RMSE) of 11.07 kt '
+      'on 828 cases matched across operational models. I used all 1,348 unique cases in the released test archive. '
+      'The different samples prevent a direct ranking against the published forecasts.')
     h('3. Methodology')
     p('<b>Data and target.</b> Four published tables [2] provide the 121 author-selected predictors and the target '
       'y = V(t + 24 h) - V(t), in knots. Inputs represent storm state, environmental dynamics, and ocean conditions. '
@@ -120,6 +120,10 @@ def report(scores, paired, resources, ri):
       '73 archived storm-ID groups 5,000 times, weighting cases within each draw. These intervals condition on fitted models and '
       'two seasons. Invest IDs can be reused across disturbances or change when a storm is named; physical-storm independence is approximate. '
       'The raw-feature compact ensemble is designated as the main model before evaluation.')
+    p('<b>Why test compression?</b> A smaller hidden layer can still use every weather variable. '
+      'PCA changes what information reaches the network. I held the hidden layers, optimizer, learning rate and seeds '
+      'fixed across the compact variants to isolate this distinction.')
+    story.append(PageBreak())
     h('4. Results and Analysis')
     labels={'persistence':'Persistence','ridge':'Ridge','paper_mlp':'Paper-width MLP','compact_raw':'Compact: raw',
             'compact_pca3':'Compact: 3 PCs','compact_pca80':'Compact: 80% PCA'}
@@ -139,32 +143,36 @@ def report(scores, paired, resources, ri):
       f'{scores.loc["compact_pca80","mae_kt"]:.2f} kt MAE. PCA preserves input variance, not necessarily information about the target. '
       f'The raw compact network has {int(resources.loc["compact_raw","parameters_per_member"]):,} parameters per member, '
       f'versus {int(resources.loc["paper_mlp","parameters_per_member"]):,} at paper width; ensemble totals are reported separately.')
-    p(f'Rapid intensification (observed change at least 30 kt) includes {int(rapid.ri_cases)} test cases. The main model has '
-      f'{rapid.ri_mae_kt:.2f} kt MAE and {100*rapid.recall:.1f}% threshold recall on these cases. '
-      'The error plots examine extreme-change bias; the case study includes both median and maximum storm error among non-invest IDs '
-      'with at least eight initializations. Average accuracy alone does not establish reliability for rare severe changes.')
+    delta = pd.read_csv(RESULTS/'test_predictions.csv').set_index('event_id').loc['AL:AL262020:2020:2020100512']
+    p(f'Rapid intensification (RI) means wind increased by at least 30 kt in 24 hours. '
+      f'The main model reached {rapid.ri_mae_kt:.2f} kt MAE on these cases. At a predicted increase of 30 kt, '
+      f'it detected {int(rapid.true_positives)} of {int(rapid.ri_cases)} cases ({100*rapid.recall:.1f}%). '
+      f'For Delta at 12 UTC on October 5, 2020, it predicted a {delta.compact_raw:.1f} kt increase. '
+      f'The observed increase was {delta.dvs24:.0f} kt. I selected this case after evaluation to illustrate a large miss.')
     story.append(FrameBreak())
     h('5. Reflections')
-    p('The compact network retains useful forecast skill with far fewer parameters, but input compression increases error. '
-      'The complete 20-fit neural experiment takes 15.97 minutes on the recorded four-thread CPU run. The three-member '
-      'raw compact model takes 26.54 seconds across development and refitting. These are fitting times, excluding data acquisition and evaluation.')
+    timing = json.loads((RESULTS / 'training_summary.json').read_text())
+    p('I found that reducing network width preserved forecast skill, while compressing the inputs increased error. '
+      f'The {len(timing["runs"])} neural fits took {timing["total_neural_fit_seconds"]/60:.2f} minutes on a four-thread CPU. The three-member '
+      f'compact model took {timing["compact_raw_total_fit_seconds"]:.2f} seconds across development and refitting. These times exclude data preparation and evaluation.')
     p('<b>Exploratory practical extension.</b> On 876 non-invest cases, the final compact model has 8.70 kt MAE versus '
       '10.60 kt for ridge. A separate frozen development ensemble uses a 7.5 kt review threshold selected for 80% '
       'empirical RI recall on 2017-2018 validation. In 2019-2020 it identifies 42/52 RI cases, but sends 242 cases '
       'for review, including 200 without RI. This extension follows inspection of the primary test results; '
       'fresh seasons and independent calibration are required. It demonstrates a workload tradeoff, not an operational warning policy.')
-    p('Next steps are fresh-season validation, matching the paper cohort, reconciling storm IDs, and measuring analyst '
-      'workload. The archived demo performs real forward passes; intensity-change regression does not supply a '
-      'calibrated landfall probability or emergency spending threshold.')
+    p('The large errors during rapid intensification led me to examine the cost of additional review. '
+      'I would next test newer seasons, match cases to official forecasts, reconcile storm IDs and measure how much '
+      'time analysts spend reviewing each flagged forecast.')
     h('6. References')
     refs=[
       '[1] W. Xu, K. Balaguru, A. August, N. Lalo, N. Hodas, M. DeMaria, and D. Judi. "Deep Learning Experiments for Tropical Cyclone Intensity Forecasts." Weather and Forecasting, 36, 1453-1470, 2021. doi:10.1175/WAF-D-20-0104.1.',
       '[2] W. Xu et al. Supporting dataset, version 1, Zenodo, 2021. doi:10.5281/zenodo.4784610. Author code: github.com/DOE-ICoM/tropicalcyclone_MLP, commit 73800596.',
       '[3] PyTorch contributors. PyTorch documentation, version 2.15.0. pytorch.org/docs. Scikit-learn contributors. User Guide, version 1.8.0. scikit-learn.org/stable/user_guide.html.',
       '[4] Scientific Python contributors. NumPy 2.2.6 (numpy.org); pandas 2.3.3 (pandas.pydata.org); SciPy 1.16.2 (scipy.org); Matplotlib 3.10.7 (matplotlib.org).',
-      '[5] Project tooling: Python 3.13.7 (python.org); Jupyter nbformat 5.10.4 and nbconvert 7.16.6 (jupyter.org); ReportLab 5.1.3 (reportlab.com); pypdf 7.2.0 (pypdf.readthedocs.io). Exact dependencies and attribution are in the repository.'
+      '[5] Project tooling: Python 3.13.7 (python.org); Jupyter nbformat 5.10.4 and nbconvert 7.16.6 (jupyter.org); ReportLab 5.1.3 (reportlab.com); pypdf 7.2.0 (pypdf.readthedocs.io). NOAA HURDAT2 (nhc.noaa.gov/data) supplied storm names.'
     ]
     for ref in refs: story.append(Paragraph(ref,small))
+    story.append(Paragraph('I used OpenAI Codex to assist with implementation, execution and documentation.', small))
     doc.build(story)
     pages=len(PdfReader(out).pages)
     assert pages <= 2, f'Report exceeds two pages: {pages}'
@@ -174,7 +182,7 @@ def report(scores, paired, resources, ri):
 def poster(scores, paired, resources, ri):
     out=ROOT/'poster/huang_hurricane_intensity_poster.pdf'; out.parent.mkdir(exist_ok=True)
     W,H=2592,1728
-    c=canvas.Canvas(str(out),pagesize=(W,H)); c.setTitle('Deep Learning for Tropical Cyclone Intensity Forecasting'); c.setAuthor('Kimberly Huang')
+    c=canvas.Canvas(str(out),pagesize=(W,H),initialFontName='Sans'); c.setTitle('Deep Learning for Tropical Cyclone Intensity Forecasting'); c.setAuthor('Kimberly Huang')
     c.setFillColor(colors.HexColor(NAVY)); c.rect(0,H-300,W,300,fill=1,stroke=0)
     c.setFillColor(colors.white); c.setFont('SansBold',68)
     c.drawString(66,H-100,'Deep Learning for Tropical Cyclone Intensity Forecasting')
@@ -196,10 +204,10 @@ def poster(scores, paired, resources, ri):
     for label,value in [('Development / validation','56,562 / 793 cases'),('Final training through 2018','58,995 cases'),('Independent 2019-2020 test','1,348 cases')]:
         c.setFont('Sans',26); c.setFillColor(colors.HexColor(NAVY)); c.drawString(x1,y-27,label)
         c.setFont('SansBold',26); c.drawRightString(x1+width,y-27,value); y-=53
-    y=block('Year-separated splits; training-only scaling, imputation, and PCA. Remove one duplicate and flag two invalid distance values.',x1,y,25)
+    y=block('I split the data by year, removed one duplicate and flagged two invalid distances. I fitted preprocessing on training data only.',x1,y,25)
     y=section('Model and controlled extension',x1,y-10)
     y=block('<b>Paper width:</b> 121 → 2048 sigmoid → 2048 ReLU → 1 output.<br/><b>Compact:</b> 128 units in each hidden layer.',x1,y,26)
-    y=block('Compare raw inputs, 3 PCs, and 80%-variance PCA using the same compact architecture and three seeds. Adam minimizes absolute error.',x1,y,26)
+    y=block('I compared all inputs, 3 PCs and 80%-variance PCA using the same compact architecture and three seeds. Adam minimizes absolute error.',x1,y,26)
     y=block('Epochs selected on 2017-2018 validation. CPU budget: batch 256, at most 80 epochs.',x1,y,25)
     assert y>175, f'Poster column 1 overflow: {y}'
 
@@ -225,28 +233,31 @@ def poster(scores, paired, resources, ri):
     pca=resources.loc['compact_pca80']; pca3=resources.loc['compact_pca3']
     y=block(f'3 PCs retain {pca3.retained_variance*100:.1f}% of predictor variance.<br/>80% variance requires {int(pca.inputs)} PCs.',x2,y,28)
     y=block(f'Raw compact: <b>{int(resources.loc["compact_raw","parameters_per_member"]):,}</b> parameters per network.<br/>Paper width: <b>{int(resources.loc["paper_mlp","parameters_per_member"]):,}</b>.',x2,y,28)
-    y=block('PCA retains input variance, not necessarily predictive information. The ablation tests this distinction.',x2,y,27)
+    y=block('The smaller network retained forecast skill. Both PCA variants increased error relative to all 121 inputs.',x2,y,27)
     assert y>175, f'Poster column 2 overflow: {y}'
 
     y=section('Errors and interpretation',x3,1375)
     rapid=ri.loc['compact_raw']
-    y=block(f'Rapid intensification: <b>{int(rapid.ri_cases)}</b> cases with observed change ≥30 kt.<br/>Compact raw MAE: <b>{rapid.ri_mae_kt:.2f} kt</b>.<br/>Threshold recall: <b>{rapid.recall*100:.1f}%</b>.',x3,y,29)
+    y=block(f'Rapid intensification (RI): <b>{int(rapid.ri_cases)}</b> cases with observed change ≥30 kt.<br/>Compact raw MAE: <b>{rapid.ri_mae_kt:.2f} kt</b>.<br/>Threshold recall: <b>{rapid.recall*100:.1f}%</b>.',x3,y,29)
     y=block('A low overall MAE does not guarantee reliable forecasts of extreme changes. The repository includes both typical and high-error storm examples.',x3,y,27)
     y=section('Reproduction boundaries',x3,y-15)
-    y=block(f'Published MLP: 8.22 kt MAE on 828 matched cases.<br/>Our paper-width MLP: {scores.loc["paper_mlp","mae_kt"]:.2f} kt on 1,348 archive cases.',x3,y,28)
+    y=block(f'Published MLP: 8.22 kt MAE on 828 matched cases.<br/>My reimplementation: {scores.loc["paper_mlp","mae_kt"]:.2f} kt on 1,348 archive cases.',x3,y,28)
     y=block('These cohorts are not directly comparable. PyTorch, batch size, stopping rules, and validation design also differ. This is an architectural reimplementation with a new controlled experiment.',x3,y,26)
     y=block('Only two seasons are tested. Upstream filling is inherited. Invest IDs can be reused or change when a storm is named; group independence is approximate.',x3,y,25)
     y=section('Practical significance',x3,y-14)
     y=block('Exploratory review prototype: a separate development model identifies <b>42/52 RI cases</b> among 876 non-invest cases, '
             'but flags <b>242 cases</b>, including 200 without RI.',x3,y,27)
-    y=block('Its 7.5 kt review threshold is selected on 2017-2018 validation. The extension follows primary test inspection; '
-            'fresh-season confirmation is required. The demo remains a historical forecast explorer.',x3,y,26)
+    y=block('Its 7.5 kt review threshold is selected on 2017-2018 validation. I designed this study after reviewing the main results. '
+            'I would next measure analyst workload in new seasons.',x3,y,26)
     assert y>175, f'Poster column 3 overflow: {y}'
     c.setStrokeColor(colors.HexColor('#c8d7df')); c.line(66,166,W-66,166)
     c.setFillColor(colors.HexColor(GRAY)); c.setFont('Sans',24)
     c.drawString(66,123,'[1] Xu et al. (2021), Weather and Forecasting, 36, 1453-1470. doi:10.1175/WAF-D-20-0104.1')
     c.drawString(66,87,'[2] Xu et al., supporting data, Zenodo v1. doi:10.5281/zenodo.4784610. Tools: PyTorch, scikit-learn, NumPy, pandas, Matplotlib.')
-    c.setFont('SansBold',24); c.drawString(66,43,'Code, data instructions, results, report, and demo: github.com/Kimberly-Huang/florida-hurricane-window-risk')
+    c.setFont('SansBold',24); c.drawString(66,43,'Code and results   github.com/Kimberly-Huang/florida-hurricane-window-risk')
+    c.linkURL(PUBLIC_URL, (66,32,1220,72))
+    c.drawRightString(W-66,43,'Demo   hurricane-wind-lab.vercel.app')
+    c.linkURL('https://hurricane-wind-lab.vercel.app', (W-670,32,W-66,72))
     c.showPage(); c.save()
     return out
 

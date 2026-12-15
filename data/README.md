@@ -1,5 +1,16 @@
-# Data
+# Forecast data
 
-Source: Xu et al. (2021), supporting dataset version 1, DOI 10.5281/zenodo.4784610. The acquisition script downloads the four unscaled/operational 24-hour files and validates their published MD5 checksums. Raw data are approximately 309 MB and are excluded from Git.
+I used four tables from [Xu et al. (2021), Zenodo version 1](https://doi.org/10.5281/zenodo.4784610), licensed under CC BY 4.0. The [source manifest](source_manifest.json) lists the exact files, URLs, byte counts and checksums.
 
-The dataset is licensed separately from the project code. License and file metadata are preserved in `references/zenodo_record.json`. Derived split tables and arrays are regenerated locally; versioned audits record case counts and preprocessing decisions.
+After installing the [Python dependencies](../requirements.txt), run these commands from the repository root with `curl` available.
+
+```bash
+python code/download_data.py
+python code/prepare_data.py
+```
+
+The downloader verifies the archive checksums and saves approximately 309 MB in `data/raw/`. Preparation reads the 121 predictors in the authors’ original order, checks for duplicate forecasts and produces `data/processed/splits.npz` and the split metadata tables. The raw downloads and generated arrays are excluded from Git.
+
+Training combines global reanalysis and Atlantic operational records. Validation uses Atlantic operational forecasts from 2017–2018. The independent test set contains 1,348 unique forecast times in 2019–2020. See the [split counts](../results/split_summary.csv), [data audit](../results/data_audit.json) and [experiment protocol](../protocol.md).
+
+For a quick check of the fitted networks, follow the [inference instructions](../README.md#inspect-the-trained-models) in a fresh checkout. The model bundle includes the processed data.

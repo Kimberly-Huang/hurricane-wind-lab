@@ -52,18 +52,20 @@ vercel deploy --prod
 
 For a Git-connected Vercel project, set Root Directory to `site`, Framework Preset to Other, Build Command to `npm run build`, and Output Directory to `dist`. Model or data changes should be re-exported and pass parity tests before deployment. Hosting metadata and credentials must stay untracked.
 
-## Presentation route (about 90 seconds)
+## Historical examples
 
-1. Select **knots** to match the presentation. Explain that the model predicts next-day maximum sustained wind.
-2. Click **Strengthening**. The forecast runs automatically: 64.7 kt. Reveal the archived 60.0 kt outcome.
-3. Click **Sudden strengthening**. Reveal 95.0 kt against a forecast of 50.8 kt. This demonstrates a large miss.
-4. If time permits, click **Weakening**: forecast 26.4 kt, outcome 25.0 kt.
-5. Keep the research and technical sections collapsed during the main demonstration; expand them for questions.
+Selecting a case runs the network immediately. **Reveal the outcome** shows the archived wind speed and the absolute error. The figures below use knots.
 
-The three examples are selected illustrations, not an estimate of overall accuracy. The model comparison uses all 1,348 test cases. The separate review study can be demonstrated during questions, with its development-model distinction stated explicitly.
+| Example | Initial wind | Forecast at 24 h | Observed at 24 h |
+|---|---:|---:|---:|
+| Marco, 22 August 2020 at 12 UTC | 55 | 64.7 | 60 |
+| Delta, 5 October 2020 at 12 UTC | 35 | 50.8 | 95 |
+| Marco, 24 August 2020 at 06 UTC | 55 | 26.4 | 25 |
+
+I chose these examples after evaluation to show both close forecasts and a large miss. The aggregate scores use the full test set.
 
 ## Attribution and scope
 
 Dataset: Xu et al. (2021), https://doi.org/10.5281/zenodo.4784610, CC BY 4.0. Paper: https://doi.org/10.1175/WAF-D-20-0104.1. The project reimplements and adapts the published architecture; upstream BSD-2-Clause notices remain in `../references/`. New project code is MIT licensed under `../LICENSE`.
 
-No calibrated probability, local impact prediction or funding threshold is produced by this site. The review rule is exploratory and uses a different model from the forecast replay. Primary research results stay unchanged.
+The review study uses a separate development model. Its results are exploratory and require validation on later seasons.

@@ -110,7 +110,7 @@
     "2020.0": 847
   },
   "split_overlap_checks_passed": true,
-  "source_preprocessing": "All feature columns were already filled in the archived tables; upstream filling cannot be reversed. Our only explicit sentinel conversion is DTL_t24=-999 to NaN.",
+  "source_preprocessing": "All feature columns were already filled in the archived tables; upstream filling cannot be reversed. The only explicit sentinel conversion is DTL_t24=-999 to NaN.",
   "cohort": "All unique archived Atlantic operational test cases, including invest-numbered identifiers; not the paper matched 828-case subset.",
   "target_units": "knots; supplied dvs24 values retained without rounding",
   "split_npz_sha256": "3bf23a96f9b7f384ea769f57519a57a1ec7d819766d3519ac7464aefd9e74d33"

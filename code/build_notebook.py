@@ -13,8 +13,8 @@ def main():
     def code(s): cells.append(nbf.v4.new_code_cell(s))
     md('# Hurricane Intensity Forecasting with Deep Learning\n\n'
        '**Kimberly Huang · STAT UN3108 · Fall 2026**\n\n'
-       'Reimplementation of Xu et al. (2021), with a controlled PCA compression study. '
-       'This notebook inspects the recorded runs; it does not silently retrain or tune models. '
+       'I reimplemented the model by Xu et al. (2021) and tested how PCA compression affects forecast accuracy. '
+       'This notebook summarizes the saved training runs and test predictions. '
        'To regenerate the experiment, run the acquisition, preparation, development, final-fit, and evaluation scripts in the README order.')
     code("from pathlib import Path\nimport json\nimport pandas as pd\nfrom IPython.display import display, Image\n"
          "ROOT = Path.cwd()\nif ROOT.name == 'code':\n    ROOT = ROOT.parent\n"
@@ -29,7 +29,7 @@ def main():
     md('## 1. Chosen result and scope\n\n'
        'The target is 24-hour maximum-wind change, in knots, for an existing cyclone. '
        'Xu et al. evaluate this experiment in Figure 2 and Table 5. The published 8.22 kt MAE and 11.07 kt RMSE '
-       'apply to 828 matched operational-comparison cases. Our cohort includes all 1,348 unique archived 2019–2020 cases, '
+       'apply to 828 matched operational-comparison cases. My evaluation includes all 1,348 unique archived 2019–2020 cases, '
        'including invest identifiers. These cohorts are not directly comparable.\n\n'
        '[Paper](https://doi.org/10.1175/WAF-D-20-0104.1) · [Dataset](https://doi.org/10.5281/zenodo.4784610)')
     md('## 2. Data and temporal separation\n\n'
@@ -79,7 +79,7 @@ def main():
        'does not guarantee retaining the information needed for this target. Rapid-intensification recall remains limited.\n\n'
        'Next steps require a new protocol: match the original comparison cohort, reconcile invest and named-storm identities, '
        'test additional independent seasons, and compare target-aware compression. '
-       'No 2026 Florida landfall probability or emergency spending threshold is inferred from this regression experiment.')
+       'These results apply to 24-hour wind changes in the two test seasons.')
     md('## 8. Practical relevance: exploratory extension\n\n'
        'This extension was designed after reviewing the primary test results. It checks non-invest cohort robustness, '
        'initial-intensity regimes, and CPU inference latency. A separate frozen development ensemble supplies both '
@@ -94,13 +94,13 @@ def main():
          "display(pd.read_csv(P / 'inference_latency.csv'))\n"
          "display(Image(filename=str(P / 'practical_evidence.png')))")
     md('## 9. Reproduction and demonstration\n\n'
-       'From the the repository root project directory, after installing `requirements.txt`:\n\n'
+       'Install `requirements.txt` and run the following commands from the repository root.\n\n'
        '```bash\npython code/download_data.py\npython code/prepare_data.py\n'
        'python -m unittest discover -s code -p "test_*.py"\n'
        'python code/train_models.py develop\npython code/train_models.py final\n'
-       'python code/evaluate.py\npython code/demo.py --check\npython code/demo.py\n```\n\n'
-       'The demo runs fitted networks locally at `http://127.0.0.1:8766`. '
-       'Choose an archived identifier and time, run the forecast, then compare the revealed observation. '
+       'python code/evaluate.py\npython code/practical_analysis.py\npython code/demo.py --check\npython code/demo.py\n```\n\n'
+       'The Python demo runs fitted networks locally at `http://127.0.0.1:8766`. '
+       'Choose an archived identifier and time, run the forecast and compare it with the archived observation. [Browser demo](https://hurricane-wind-lab.vercel.app). '
        'Source attribution and exact versions are recorded in the README, source manifest, and runtime record.')
     nb.cells=cells
     nb.metadata={'kernelspec':{'display_name':'Python 3','language':'python','name':'python3'},

@@ -2,7 +2,7 @@
 
 ## Intended use
 
-The project supports research into hurricane-intensity guidance and the design of human review workflows. Its contribution is evidence about where a compact neural model helps, where its errors grow, and what additional review workload accompanies better detection of rapid intensification (RI).
+I studied where the compact model makes larger errors and how many additional forecasts an analyst would need to review to identify more cases of rapid intensification (RI).
 
 This extension was designed **after inspecting the primary test results**. Its plan is recorded in `config/practical_extension.json`; it is exploratory and requires confirmation on fresh seasons. The registered primary models, predictions, and headline scores are unchanged.
 
@@ -58,7 +58,7 @@ This measures preprocessing plus forward passes. It excludes obtaining SHIPS for
 
 A candidate analyst workflow would attach a forecast and a review flag to an existing advisory, send flagged cases for comparison with official guidance and current observations, and log the disposition and later outcome. Unflagged cases must retain normal monitoring: this prototype misses 10 of 52 RI cases in the test cohort. The current demo remains an archived-forecast explorer; it does not implement an operational review queue.
 
-Intensity change alone cannot determine local wind exposure or an evacuation/funding decision. NHC wind-speed probabilities combine track, intensity, wind radii, and their uncertainties. Those ingredients are outside this model. [NHC product description](https://www.nhc.noaa.gov/templates/graphics_wsp_inc.shtml).
+Estimating local wind exposure requires additional information about the storm. NHC wind-speed probabilities combine track, intensity, wind radii, and their uncertainties. Those ingredients are outside this model. [NHC product description](https://www.nhc.noaa.gov/templates/graphics_wsp_inc.shtml).
 
 Before further use, the next study should:
 
@@ -69,7 +69,7 @@ Before further use, the next study should:
 
 ## Reproduce and inspect
 
-From the repository root, complete the main data preparation and model-development instructions first. Development checkpoints are not included in the inference-only release bundle. Then run:
+From the repository root, run the full [training and evaluation sequence](README.md#reproduce-the-experiment) through `python code/evaluate.py` first. Development checkpoints are not included in the inference-only release bundle. Then run:
 
 ```bash
 python code/practical_analysis.py

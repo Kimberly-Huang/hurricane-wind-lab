@@ -1,6 +1,6 @@
 # Experimental Protocol
 
-Recorded on December 1, 2026, before fitting or scoring any model in this project.
+I recorded the primary design on December 1, 2026, before fitting the neural networks. Later sections document the data audit, figure checks and exploratory extension.
 
 ## Scientific question
 
@@ -8,9 +8,9 @@ Can an MLP predict 24-hour tropical-cyclone intensity change more accurately tha
 
 ## Target and inputs
 
-The target is `dvs24`, the change in maximum sustained wind over 24 hours, measured in knots. The 121 predictors are the exact `hand_features` list in the pinned author's `utils.py`. No labels, storm identifiers, future observed winds, or test outcomes enter the predictor matrix.
+The target is `dvs24`, the change in maximum sustained wind over 24 hours, measured in knots. The 121 predictors are the exact `hand_features` list in the authors’ pinned `utils.py`. No labels, storm identifiers, future observed winds, or test outcomes enter the predictor matrix.
 
-Operational `_t24` environmental variables are model forecasts available at initialization, not observed future weather. SHIPS reanalysis uses retrospective fields and best tracks; it is used only as training material. Independent evaluation uses the author's operational 2019–2020 files. Those files have already been filled by the authors; their upstream imputation is a limitation distinct from our fitted preprocessing.
+Operational `_t24` environmental variables are model forecasts available at initialization, not observed future weather. SHIPS reanalysis uses retrospective fields and best tracks; it is used only as training material. Independent evaluation uses the authors’ operational 2019–2020 files. Those files have already been filled by the authors; their upstream imputation is a limitation distinct from the preprocessing I fitted.
 
 ## Split and selection
 
@@ -46,11 +46,11 @@ The paper's Table 5 uses a matched operational-model subset. Without reproducing
 
 ## Publication and integrity
 
-Preserve source checksums, split manifests, fitted preprocessing, model checkpoints, training curves, prediction rows, runtime versions, and the configuration hash. Keep raw data and environments out of Git. Presentation and report must distinguish actual results from proposed extensions and prior coursework.
+Preserve source checksums, split manifests, fitted preprocessing, model checkpoints, training curves, prediction rows, runtime versions, and the configuration hash. Keep raw data and environments out of Git. I report the primary experiment and the later exploratory analyses separately.
 
 ## Pre-training data audit
 
-The supplied tables already contain filled feature values; the archive does not expose all upstream filling operations. Our preprocessing is fitted within the designated training split, but this cannot reverse upstream preparation. The 2020 file contains one exact copy of a July 2019 case also present in the 2019 file; it is counted once using its actual timestamp. Two 2020 `DTL_t24` values of -999 are invalid distance sentinels, converted to missing and filled from training means. The final test cohort has 1,348 unique initialization cases across 73 archived storm-identifier groups; it includes invest-numbered identifiers. This differs from the paper's 828-case homogeneous comparison.
+The supplied tables already contain filled feature values; the archive does not expose all upstream filling operations. I fitted preprocessing within the designated training split, but this cannot reverse upstream preparation. The 2020 file contains one exact copy of a July 2019 case also present in the 2019 file; it is counted once using its actual timestamp. Two 2020 `DTL_t24` values of -999 are invalid distance sentinels, converted to missing and filled from training means. The final test cohort has 1,348 unique initialization cases across 73 archived storm-identifier groups; it includes invest-numbered identifiers. This differs from the paper's 828-case homogeneous comparison.
 
 Post-evaluation figure audit: invest identifiers can be reused within a season. Case-study plots therefore use non-invest Atlantic IDs (storm number below 80) with at least eight cases, selecting median and maximum main-model group MAE. This descriptive correction does not change the frozen model selection, primary test cohort, predictions, or bootstrap groups. Plot lines break at missing six-hour initializations.
 

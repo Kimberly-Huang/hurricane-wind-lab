@@ -92,8 +92,7 @@ function renderForecast() {
     $('outcome-text').textContent = `Archived outcome: ${value(c.initial_kt + obs)} ${unitName()} · error ${value(Math.abs(error))} ${unitName()}`;
     const ri = obs >= 30;
     const direction = error > 0 ? 'overestimated' : 'underestimated';
-    const baselineError = Math.abs(result.ridge - obs);
-    $('case-lesson').textContent = `The model ${direction} the next-day wind by ${value(Math.abs(error))} ${unitName()}. ${ri ? 'The wind increased rapidly, and this forecast needs particular caution.' : 'This single example illustrates the model; it does not represent average accuracy.'}`;
+    $('case-lesson').textContent = `The model ${direction} the next-day wind by ${value(Math.abs(error))} ${unitName()}. ${ri ? 'The wind increased rapidly, and this forecast needs particular caution.' : 'The research results below show the average error across all test cases.'}`;
   }
   renderChart();
 }
@@ -162,7 +161,7 @@ $('reveal').addEventListener('click', async () => {
     if (!observations) observations = parse(await verifiedAsset('observations.json'));
     if (event !== current().event_id || !result) return;
     revealed = true; $('outcome').hidden = false; $('reveal').hidden = true;
-    renderForecast(); status('Historical outcome revealed. Compare the model error with the archive and the baseline.');
+    renderForecast(); status('Historical outcome revealed. Compare the forecast with the observed wind speed.');
   } catch (error) { status(error.message); $('reveal').disabled = false; $('reveal').textContent = 'Retry outcome'; }
 });
 document.querySelectorAll('input[name="unit"]').forEach(r => r.addEventListener('change', () => {

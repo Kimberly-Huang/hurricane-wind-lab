@@ -1,9 +1,12 @@
-# References and upstream snapshots
+# Sources and attribution
 
-Primary paper: Wenwei Xu, Karthik Balaguru, Andrew August, Nicholas Lalo, Nathan Hodas, Mark DeMaria, and David Judi (2021). *Deep Learning Experiments for Tropical Cyclone Intensity Forecasts*. Weather and Forecasting. DOI: 10.1175/WAF-D-20-0104.1.
+Wenwei Xu, Karthik Balaguru, Andrew August, Nicholas Lalo, Nathan Hodas, Mark DeMaria and David Judi (2021). [Deep Learning Experiments for Tropical Cyclone Intensity Forecasts](https://doi.org/10.1175/WAF-D-20-0104.1). *Weather and Forecasting*, 36, 1453–1470.
 
-The `upstream_*` files are read-only reference snapshots from DOE-ICoM/tropicalcyclone_MLP, commit `73800596fc824c6d3f150fc41af0bdb7b9c3a7dc`, under the accompanying BSD-2-Clause license. They are not executed by this project. The new PyTorch implementation is in `../code/`.
+I based the experiment on [the authors’ source code at commit 73800596](https://github.com/DOE-ICoM/tropicalcyclone_MLP/tree/73800596fc824c6d3f150fc41af0bdb7b9c3a7dc). I kept two unmodified reference files and their [BSD license](upstream_LICENSE).
 
-Source audit: the published repository contains historical alternatives and hard-coded local paths. In particular, `load_loyo_data` references a `_w2020` table not listed in the archived dataset, and the checked-in LOYO runner requests reanalysis-only training whereas the paper describes mixed training. Our protocol follows the stated paper experiment and documents deviations instead of executing that runner unchanged.
+- [upstream_models.py](upstream_models.py) supplies the original Keras architecture for comparison with [my PyTorch implementation](../code/train_models.py).
+- [upstream_utils.py](upstream_utils.py) supplies the ordered list of 121 predictors. The data preparation script reads the literal list without importing or running the upstream code.
 
-The frozen feature list is extracted from the literal `hand_features` assignment; no upstream script is imported or executed.
+The [dataset record](zenodo_record.json) preserves the file names, download URLs, checksums and CC BY 4.0 license for the [Zenodo archive](https://doi.org/10.5281/zenodo.4784610). I used the mixed training design described in the paper. The [protocol](../protocol.md) documents the differences from the published experiment.
+
+The [storm name table](storm_names.json) maps 2019–2020 Atlantic identifiers to names from [NOAA HURDAT2](https://www.nhc.noaa.gov/data/). The browser uses these names only for display.

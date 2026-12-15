@@ -90,7 +90,7 @@ def prepare():
         cleaned_test_rows=len(splits['test']),
         year_counts=splits['test'].year.value_counts().sort_index().to_dict(),
         split_overlap_checks_passed=True,
-        source_preprocessing='All feature columns were already filled in the archived tables; upstream filling cannot be reversed. Our only explicit sentinel conversion is DTL_t24=-999 to NaN.',
+        source_preprocessing='All feature columns were already filled in the archived tables; upstream filling cannot be reversed. The only explicit sentinel conversion is DTL_t24=-999 to NaN.',
         cohort='All unique archived Atlantic operational test cases, including invest-numbered identifiers; not the paper matched 828-case subset.',
         target_units='knots; supplied dvs24 values retained without rounding',
         split_npz_sha256=hashlib.sha256((output/'splits.npz').read_bytes()).hexdigest())
