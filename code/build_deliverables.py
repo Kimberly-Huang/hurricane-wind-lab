@@ -172,7 +172,6 @@ def report(scores, paired, resources, ri):
       '[5] Project tooling: Python 3.13.7 (python.org); Jupyter nbformat 5.10.4 and nbconvert 7.16.6 (jupyter.org); ReportLab 5.1.3 (reportlab.com); pypdf 7.2.0 (pypdf.readthedocs.io). NOAA HURDAT2 (nhc.noaa.gov/data) supplied storm names.'
     ]
     for ref in refs: story.append(Paragraph(ref,small))
-    story.append(Paragraph('I used OpenAI Codex to assist with implementation, execution and documentation.', small))
     doc.build(story)
     pages=len(PdfReader(out).pages)
     assert pages <= 2, f'Report exceeds two pages: {pages}'

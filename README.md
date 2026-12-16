@@ -113,4 +113,4 @@ Only two test seasons are evaluated. Released source tables were already filled 
 - [NOAA HURDAT2](https://www.nhc.noaa.gov/data/) supplies the [storm names](references/storm_names.json) displayed in the demo. The model uses the SHIPS-derived inputs.
 - Python, PyTorch, scikit-learn, NumPy, pandas, SciPy, Matplotlib and Jupyter. Versions appear in `requirements.txt` and `results/runtime.json`.
 
-I completed this individual project for Applied Deep Learning and AI. I used OpenAI Codex to assist with implementation, execution and documentation. New code is [MIT licensed](LICENSE). Upstream code and data retain their own licenses.
+I completed this individual project for Applied Deep Learning and AI. New code is [MIT licensed](LICENSE). Upstream code and data retain their own licenses.
